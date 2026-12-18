@@ -31,11 +31,12 @@ for w=1:4
         keyI=string(IT.Subject)+"|"+string(IT.Signal)+"|"+string(IT.OriginalTrial);
         keyE=string(ET.Subject)+"|"+string(ET.Signal)+"|"+string(ET.OriginalTrial);
         [ok,loc]=ismember(keyE,keyI); assert(all(ok),'Event/inventory mismatch.');
-        onset=-0.4+(double(ET.OnsetSample)-1)/fs;
+        onset=double(ET.OnsetSample)-1-round(0.4*fs);
+        halfSamples=round(width*fs);
         pre=false(height(IT),1); post=false(height(IT),1);
         for k=1:height(ET)
-            pre(loc(k))=pre(loc(k)) || (onset(k)>=-width && onset(k)<0);
-            post(loc(k))=post(loc(k)) || (onset(k)>=0 && onset(k)<width);
+            pre(loc(k))=pre(loc(k)) || (onset(k)>=-halfSamples && onset(k)<0);
+            post(loc(k))=post(loc(k)) || (onset(k)>=0 && onset(k)<halfSamples);
         end
         for s=1:73
             q=string(IT.Subject)==subjects(s);
@@ -98,6 +99,7 @@ writetable(Stats,fullfile(runDir,'UNIFIED_TIMING_24_ENDPOINT_STATS.csv'));
 writetable(SubjectData,fullfile(runDir,'UNIFIED_TIMING_PARTICIPANT_DATA.csv'));
 cfg=struct('runID',runID,'runDir',string(runDir),'inputFile',string(burstMatFile), ...
     'family','4 widths x (3 bands + 3 direct band contrasts) at z=2', ...
+    'windowDefinition','integer sample offsets, pre [-W,0), post [0,W)', ...
     'nEndpoints',24,'nPermutations',p.Results.nPermutations, ...
     'nBootstrap',p.Results.nBootstrap,'seed',p.Results.seed,'status','EXPLORATORY');
 Results=struct('Stats',Stats,'SubjectData',SubjectData,'cfg',cfg);
